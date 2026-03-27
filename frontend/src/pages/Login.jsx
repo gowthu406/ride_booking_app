@@ -42,7 +42,12 @@ const Login = () => {
       const authData = response.data || {};
       login(authData);
       toast.success('Login successful!');
-      setTimeout(() => navigate('/book-ride'), 500);
+      
+      // Check user role and redirect accordingly
+      const userRole = authData?.user?.role || authData?.role;
+      const redirectPath = userRole === 'admin' ? '/admin' : '/';
+      
+      setTimeout(() => navigate(redirectPath), 500);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Unable to login');
     } finally {

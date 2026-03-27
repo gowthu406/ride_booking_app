@@ -69,6 +69,20 @@ exports.loginUser = async ({ email, password }) => {
 
 exports.getUserById = async (id) => User.findById(id);
 
+exports.promoteToAdmin = async (userId) => {
+  const user = await User.findById(userId);
+  if (!user) {
+    const err = new Error('User not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  user.role = 'admin';
+  await user.save();
+
+  return user;
+};
+
 exports.updateUserProfile = async (userId, payload) => {
   const updates = {};
 
@@ -119,4 +133,23 @@ exports.updateUserProfile = async (userId, payload) => {
 
   const updated = await User.findByIdAndUpdate(userId, updates, { new: true });
   return updated;
+};
+
+exports.seedAdmin = async () => {
+  try {
+    const adminExists = await User.findOne({ role: 'admin' });
+    if (!adminExists) {
+      const hashedPassword = await bcrypt.hash('admin123', 10);
+      await User.create({
+        name: 'System Admin',
+        email: 'admin@ridebooking.com',
+        phone: '0000000000',
+        password: hashedPassword,
+        role: 'admin'
+      });
+      console.log('Seeded default admin user: admin@ridebooking.com / admin123');
+    }
+  } catch (error) {
+    console.error('Failed to seed admin:', error.message);
+  }
 };

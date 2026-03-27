@@ -38,6 +38,8 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
+    localStorage.removeItem('rb_user');
+    localStorage.removeItem('rb_token');
     setUser(null);
     setToken(null);
   };

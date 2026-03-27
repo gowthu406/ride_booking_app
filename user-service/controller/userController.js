@@ -81,3 +81,23 @@ exports.updateProfile = async (req, res) => {
     return res.status(error.statusCode || 400).json({ success: false, message: error.message || 'Unable to update profile' });
   }
 };
+
+exports.promoteToAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const promotedUser = await userService.promoteToAdmin(id);
+
+    const safeUser = {
+      _id: promotedUser._id,
+      name: promotedUser.name,
+      email: promotedUser.email,
+      phone: promotedUser.phone,
+      role: promotedUser.role,
+      createdAt: promotedUser.createdAt
+    };
+
+    return res.json({ success: true, message: 'User promoted to admin successfully', user: safeUser });
+  } catch (error) {
+    return res.status(error.statusCode || 400).json({ success: false, message: error.message || 'Unable to promote user' });
+  }
+};

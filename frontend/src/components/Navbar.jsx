@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Home, MapPin, CreditCard, User, LogOut, Menu, X, History } from 'lucide-react';
+import { Home, MapPin, CreditCard, User, LogOut, Menu, X, History, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './UI';
 
@@ -20,7 +20,7 @@ const Navbar = () => {
     { label: 'Profile', path: '/profile', icon: User },
   ];
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   return (
     <div className="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
@@ -58,6 +58,30 @@ const Navbar = () => {
                 </motion.div>
               </Link>
             ))}
+            
+            {/* Admin Panel Link for Admins */}
+            {user?.role === 'admin' && (
+              <Link to="/admin">
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`relative flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 ${
+                    isActive('/admin')
+                      ? 'text-green-600 bg-green-50'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  <Shield size={18} />
+                  <span className="text-sm font-medium">Admin</span>
+                  {isActive('/admin') && (
+                    <motion.div
+                      layoutId="underline"
+                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-green-500 to-green-600"
+                    />
+                  )}
+                </motion.div>
+              </Link>
+            )}
           </div>
 
           {/* User Profile / Auth Buttons */}
@@ -88,11 +112,19 @@ const Navbar = () => {
                     >
                       <div className="pb-3 border-b border-slate-200">
                         <p className="text-sm font-semibold text-slate-900">{user.email}</p>
-                        <p className="text-xs text-slate-500">Ride Booking App</p>
+                        <p className="text-xs text-slate-500">{user.role}</p>
                       </div>
+                      {user?.role === 'admin' && (
+                        <Link to="/admin">
+                          <button className="w-full mt-2 flex items-center gap-2 px-3 py-2 rounded-lg text-green-600 hover:bg-green-50 transition-all duration-300">
+                            <Shield size={16} />
+                            <span className="text-sm font-medium">Admin Panel</span>
+                          </button>
+                        </Link>
+                      )}
                       <button
                         onClick={logout}
-                        className="w-full mt-3 flex items-center gap-2 px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 transition-all duration-300"
+                        className="w-full mt-2 flex items-center gap-2 px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 transition-all duration-300"
                       >
                         <LogOut size={16} />
                         <span className="text-sm font-medium">Logout</span>
@@ -145,6 +177,20 @@ const Navbar = () => {
                   </div>
                 </Link>
               ))}
+              
+              {/* Mobile Admin Link */}
+              {user?.role === 'admin' && (
+                <Link to="/admin" onClick={() => setIsOpen(false)}>
+                  <div className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 ${
+                    isActive('/admin')
+                      ? 'bg-green-50 text-green-600'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}>
+                    <Shield size={20} />
+                    <span className="font-medium">Admin Panel</span>
+                  </div>
+                </Link>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

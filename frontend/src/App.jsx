@@ -10,8 +10,13 @@ import RideStatus from './pages/RideStatus';
 import PaymentPage from './pages/PaymentPage';
 import Profile from './pages/Profile';
 import RideHistory from './pages/RideHistory';
+import AdminDashboard from './pages/AdminDashboard';
 
+import { useLocation } from 'react-router-dom';
 function App() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
   return (
     <>
       <Toaster
@@ -27,7 +32,7 @@ function App() {
         }}
       />
       <div className="flex flex-col min-h-screen bg-slate-50">
-        <Navbar />
+        {!isAdminRoute && <Navbar />}
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
@@ -38,10 +43,11 @@ function App() {
             <Route path="/ride-history" element={<RideHistory />} />
             <Route path="/payment" element={<PaymentPage />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/admin/*" element={<AdminDashboard />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        <Footer />
+        {!isAdminRoute && <Footer />}
       </div>
     </>
   );

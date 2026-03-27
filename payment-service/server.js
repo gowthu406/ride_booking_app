@@ -5,6 +5,7 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const paymentRoutes = require('./routes/paymentRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 app.use(cors());
@@ -25,6 +26,7 @@ app.use((err, req, res, next) => {
 });
 
 app.use('/api/payments', paymentRoutes);
+app.use('/api/admin', adminRoutes);
 
 const port = process.env.PORT || 4004;
 app.listen(port, () => {
